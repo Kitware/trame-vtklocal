@@ -74,6 +74,12 @@ class LocalView(HtmlElement):
         throttle_rate (number):
             Number of update per second the render_throttle()
             method will actually perform.
+        render_on_init (bool):
+            Enabled by default. Render the window on the server once before
+            the first synchronization. Disable it when the server has no
+            OpenGL (no display, EGL or OSMesa), where that render fails: the
+            synchronization updates the pipelines itself, and the client
+            renders with VTK.wasm.
         cache_size (number):
             Size of client side cache for geometry and arrays in Bytes.
         listeners (dict):
@@ -123,6 +129,7 @@ class LocalView(HtmlElement):
         self,
         render_window,
         throttle_rate=10,
+        render_on_init=True,
         **kwargs,
     ):
         self._pending_invoke_result = {}
@@ -142,7 +149,8 @@ class LocalView(HtmlElement):
         # Must trigger update after registration
         self._render_window = render_window
         self._window_id = self.object_manager.RegisterObject(render_window)
-        render_window.Render()
+        if render_on_init:
+            render_window.Render()
         self.object_manager.UpdateStatesFromObjects()
         if self.api._debug_state:
             self.object_manager.Export(f"snapshot-{self.api._debug_state_counter}")
